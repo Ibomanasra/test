@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEME – مستقبل محاكاة علوم الألياف والبوليمرات</title>
+<meta name="claude:search" content="MEME is an Arabic educational simulator and 3D virtual laboratory for regenerated cellulose fibers (viscose and cupro) that runs fully in the browser. Users adjust process parameters with sliders and see computed viscosity, spinneret pressure, fiber diameter, tenacity and stability, plus animations, an AI module trained on synthetic data, a quiz and a presentation mode. It is a Streamlit app running on Pyodide (Python in WebAssembly).">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/stlite.css" id="stcss">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#050b1f}
+/*INTRO_CSS*/
+#meme-intro .status{display:block}
+#mm-err{display:none;margin:14px auto 0;max-width:640px;background:#fff;color:#7f1d1d;border-radius:8px;padding:10px;font-size:13px;direction:ltr;text-align:left;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<!--INTRO_HTML-->
+<div id="root"></div>
+<script type="module">
+{
+  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const STLITE = local ? "/package/build/" : "https://cdn.jsdelivr.net/npm/@stlite/browser@1.13.0/build/";
+  if (local) document.getElementById("stcss").href = STLITE + "stlite.css";
+  const abs = (p) => new URL(p, location.href).toString();
+  /*INTRO_JS*/
+  window.__memeIntroDone = true;
+  const intro = memeIntro(document, { hold: true });
+  const bar = document.getElementById("mm-bar"), msg = document.getElementById("mm-msg");
+  const steps = [[30, "جارٍ تحميل Python (Pyodide)…"], [45, "جارٍ تحميل NumPy و SciPy و pandas…"],
+    [60, "جارٍ تحميل scikit-learn و Matplotlib…"], [75, "جارٍ تثبيت Streamlit وملفات MEME…"],
+    [90, "جارٍ تشغيل البرنامج…"]];
+  let k = -1;
+  const tick = setInterval(() => { if (k >= 0 && k < steps.length) { bar.style.width = steps[k][0] + "%"; msg.textContent = steps[k][1]; k++; } }, 9000);
+  const fail = (e) => {
+    clearInterval(tick);
+    msg.textContent = "تعذّر التشغيل في هذا المتصفح · Start fehlgeschlagen";
+    const el = document.createElement("div"); el.id = "mm-err"; el.textContent = String(e?.stack || e); document.querySelector("#meme-intro .stage").appendChild(el);
+  };
+
+  // التنزيلات: إطار العرض يمنع <a download>، لذلك نمررها عبر قدرة downloads في Claude إن وُجدت
+  const blobs = new Map();
+  const origCreate = URL.createObjectURL.bind(URL);
+  URL.createObjectURL = (o) => { const u = origCreate(o); if (o instanceof Blob) blobs.set(u, o); return u; };
+  const origRevoke = URL.revokeObjectURL.bind(URL);
+  URL.revokeObjectURL = (u) => { setTimeout(() => { blobs.delete(u); origRevoke(u); }, 60000); };
+  const origClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    const blob = blobs.get(this.href);
+    if (blob && this.hasAttribute("download") && window.claude?.use) {
+      const name = this.getAttribute("download") || "meme_export.txt";
+      window.claude.use("downloads").then((d) => d ? d.save({ filename: name, data: blob })
+        : Promise.reject({ code: "unavailable" }))
+        .catch((e) => { if (e?.code !== "declined") origClick.call(this); });
+      return;
+    }
+    return origClick.call(this);
+  };
+
+  // تحميل ملفات البرنامج والمكتبات النقية (JSON: {المسار: المحتوى}) مع عرض التقدم الفعلي
+  async function loadBundles() {
+    const man = await (await fetch("bundle/manifest.json")).json();
+    const total = Object.values(man.sizes).reduce((a, b) => a + b, 0);
+    let got = 0;
+    const files = {};
+    await Promise.all(man.bundles.map(async (name) => {
+      const res = await fetch("bundle/" + name);
+      const reader = res.body.getReader(), parts = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); got += value.length;
+        msg.textContent = `جارٍ تحميل ملفات البرنامج… ${(got / 1e6).toFixed(1)} / ${(total / 1e6).toFixed(1)} MB`;
+        bar.style.width = Math.min(25, 25 * got / total) + "%";
+      }
+      Object.assign(files, JSON.parse(await new Blob(parts).text()));
+    }));
+    for (const f of man.fonts) files["assets/fonts/" + f] = { url: abs("fonts/" + f) };
+    return files;
+  }
+
+  try {
+    const [{ mount }, files] = await Promise.all([import(STLITE + "stlite.js"), loadBundles()]);
+    k = 1;
+    const opts = {
+      entrypoint: "app.py",
+      files,   // المكتبات النقية مفكوكة مسبقاً في site-packages (لا اتصال بـ PyPI)
+      prebuiltPackageNames: ["numpy", "pandas", "scipy", "scikit-learn", "matplotlib", "joblib", "fonttools",
+        "narwhals", "packaging", "six", "pillow"],
+      streamlitConfig: {
+        "theme.base": "light", "theme.primaryColor": "#0f766e",
+        "client.toolbarMode": "viewer", "client.showErrorDetails": true,
+      },
+    };
+    if (local) opts.pyodideUrl = abs("/pyfull/pyodide/pyodide.mjs");
+    mount(opts, document.getElementById("root"));
+    // إخفاء شاشة التحميل عند ظهور واجهة Streamlit
+    const obs = new MutationObserver(() => {
+      if (document.querySelector('[data-testid="stSidebarNav"], [data-testid="stException"]')) {
+        clearInterval(tick); bar.style.width = "100%"; msg.textContent = "جاهز ✓";
+        setTimeout(() => intro && intro.close(), 700); obs.disconnect();
+      }
+    });
+    obs.observe(document.getElementById("root"), { childList: true, subtree: true });
+  } catch (e) { fail(e); }
+}
+</script>
+</body>
+</html>

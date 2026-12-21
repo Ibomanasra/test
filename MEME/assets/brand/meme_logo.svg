@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="120" viewBox="0 0 420 120" role="img" aria-label="MEME">
+<defs>
+  <linearGradient id="lgT" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5ff5e8"/><stop offset=".55" stop-color="#2ee6d6"/><stop offset="1" stop-color="#3b82f6"/>
+  </linearGradient>
+  <linearGradient id="lgB" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#60a5fa"/>
+  </linearGradient>
+  <linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f6dc9a"/><stop offset="1" stop-color="#c99a3b"/>
+  </linearGradient>
+  <filter id="lglow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="2.2" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs><polygon points="106.8,87.0 60.0,114.0 13.2,87.0 13.2,33.0 60.0,6.0 106.8,33.0" fill="#081230" fill-opacity=".55" stroke="url(#lgG)" stroke-width="1.6"/><g filter="url(#lglow)"><path d="M8 78 C 30 40, 52 96, 74 54 S 104 28, 114 44" fill="none" stroke="url(#lgT)" stroke-width="3.2" stroke-linecap="round"/><path d="M6 50 C 28 84, 50 20, 72 66 S 102 92, 116 70" fill="none" stroke="url(#lgB)" stroke-width="2.6" stroke-linecap="round" opacity=".95"/><path d="M14 92 C 40 70, 46 44, 64 40 S 96 50, 108 22" fill="none" stroke="#5ff5e8" stroke-width="1.4" stroke-linecap="round" opacity=".75"/><polygon points="86.0,75.0 60.0,90.0 34.0,75.0 34.0,45.0 60.0,30.0 86.0,45.0" fill="none" stroke="url(#lgT)" stroke-width="2.4" stroke-linejoin="round"/><circle cx="86.0" cy="75.0" r="4.2" fill="#0b1736" stroke="url(#lgT)" stroke-width="1.6"/><circle cx="60.0" cy="90.0" r="3.2" fill="#0b1736" stroke="url(#lgT)" stroke-width="1.6"/><circle cx="34.0" cy="75.0" r="4.2" fill="#0b1736" stroke="url(#lgT)" stroke-width="1.6"/><circle cx="34.0" cy="45.0" r="3.2" fill="#0b1736" stroke="url(#lgT)" stroke-width="1.6"/><circle cx="60.0" cy="30.0" r="4.2" fill="url(#lgG)" stroke="url(#lgT)" stroke-width="1.6"/><circle cx="86.0" cy="45.0" r="3.2" fill="#0b1736" stroke="url(#lgT)" stroke-width="1.6"/></g><g transform="translate(150 30)"><g filter="url(#lglow)"><path d="M0 60 V0 L25 34 L50 0 V60 M112 0 H66 V60 H112 M66 30 H100 M132 60 V0 L157 34 L182 0 V60 M244 0 H198 V60 H244 M198 30 H232" fill="none" stroke="url(#lgT)" stroke-width="8.5" stroke-linejoin="miter" stroke-linecap="square"/><circle cx="106" cy="30" r="5" fill="url(#lgG)"/><circle cx="238" cy="30" r="5" fill="url(#lgG)"/></g></g></svg>
